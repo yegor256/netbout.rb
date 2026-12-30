@@ -32,7 +32,7 @@ class Netbout::Search
       json = JSON.parse(Netbout::Http.new(entry.over(offset: offset), @token).get.response_body)
       seen = 0
       json.each do |h|
-        yield(Netbout::Message.new(@iri, @token, h['id']))
+        yield(Netbout::Message.new(@iri, @token, h))
         seen += 1
       end
       offset += seen
