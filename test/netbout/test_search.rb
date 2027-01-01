@@ -25,4 +25,21 @@ class TestSearch < Minitest::Test
     end
     assert_operator(found.size, :>, 20)
   end
+
+  def test_search_message_fields
+    stub_request(:get, 'https://www.netbout.com/search').with(
+      query: { q: 'hello', limit: '10', offset: '0' }
+    ).to_return(body: JSON.generate([{ id: 7, author: 'alice', text: 'hello' }]))
+    stub_request(:get, 'https://www.netbout.com/search').with(
+      query: { q: 'hello', limit: '10', offset: '1' }
+    ).to_return(body: JSON.generate([]))
+    stub_request(:get, 'https://www.netbout.com/flags/7').to_return(body: JSON.generate([{ name: 'important' }]))
+    found = Netbout::Inbox.new('test').search('hello').to_a
+    assert_equal(1, found.size)
+    message = found.first
+    assert_equal(7, message.id)
+    assert_equal('alice', message.author)
+    assert_equal('hello', message.text)
+    assert_equal('important', message.flags.first['name'])
+  end
 end
